@@ -56,9 +56,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-  // URL de la aplicación web de Apps Script (/exec). El token NO va aquí:
-  // se escribe una vez en el teléfono y se guarda solo en ese dispositivo.
+  // URL de la aplicación web de Apps Script (/exec).
   const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbxigqPop8tqynuM1An_cUx2Ki0mnln2cCFW4pfOWoWdqw38EmweMm7yXL_pDPrib-Jr/exec';
+  // Token de seguridad incluido en la página. Cualquiera que vea este código fuente puede usarlo.
+  const TOKEN_FIJO = 'ESC-tK7p2Qv9Lx4Wz8Rm';
 
   const $ = (id) => document.getElementById(id);
   const video = $('video');
@@ -70,8 +71,8 @@
     el.className = esError ? 'error' : 'ok';
   }
 
-  // Recuerda el token en este dispositivo
-  $('token').value = localStorage.getItem('escaner_token') || '';
+  // Recuerda el token en este dispositivo; si no hay uno guardado, usa el de la página
+  $('token').value = localStorage.getItem('escaner_token') || TOKEN_FIJO;
   $('usuario').value = localStorage.getItem('escaner_usuario') || '';
 
   async function iniciarCamara() {
