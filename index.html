@@ -79,25 +79,35 @@
     if (!window.ZXing) { estado('No se cargó el lector de códigos. Revisa la conexión.', true); return; }
     const hints = new Map();
     hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.CODE_128]);
+    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
     const lector = new ZXing.BrowserMultiFormatReader(hints);
+    let leido = false;
     try {
       video.classList.add('activo');
       $('btnEscanear').style.display = 'none';
       $('btnParar').style.display = 'block';
+      estado('Abriendo cámara…');
       controles = await lector.decodeFromConstraints(
         { video: { facingMode: { ideal: 'environment' } } },
         video,
         (resultado) => {
-          if (resultado) {
+          if (resultado && !leido) {
+            leido = true;
             $('codigo').value = resultado.getText();
             const nombre = ZXing.BarcodeFormat[resultado.getBarcodeFormat()];
             $('formato').value = nombre === 'EAN_13' ? 'EAN-13' : 'Code 128';
             pararCamara();
-            estado('Código leído. Revisa y guarda.');
+            estado('Código leído: ' + resultado.getText() + '. Revisa y guarda.');
           }
         }
       );
-      estado('Apunta la cámara al código de barras.');
+      estado('Cámara activa. Apunta al código de barras con buena luz.');
+      // Si tras 15 s no hay lectura, lo indicamos en pantalla
+      setTimeout(() => {
+        if (!leido && controles) {
+          estado('Sigo buscando el código. Acércalo, enfoca bien y evita reflejos, o escríbelo a mano.', true);
+        }
+      }, 15000);
     } catch (e) {
       pararCamara();
       estado('No se pudo abrir la cámara. Revisa los permisos del navegador. ' + e, true);
