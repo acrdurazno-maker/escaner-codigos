@@ -79,7 +79,6 @@
     if (!window.ZXing) { estado('No se cargó el lector de códigos. Revisa la conexión.', true); return; }
     const hints = new Map();
     hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.CODE_128]);
-    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
     const lector = new ZXing.BrowserMultiFormatReader(hints);
     let leido = false;
     try {
